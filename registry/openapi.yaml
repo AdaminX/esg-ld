@@ -1,0 +1,278 @@
+openapi: 3.0.3
+info:
+  title: ESG-LD Claim Registry API
+  version: 0.1.1
+  description: |
+    A minimal reference API for publishing and querying ESG-LD objects.
+    This registry is OPTIONAL: ESG-LD objects may also be distributed as static files.
+servers:
+  - url: https://example.org
+paths:
+  /claims:
+    post:
+      summary: Publish a Claim
+      description: |
+        Publishes a single ESG-LD Claim object. Evidence and Provenance may be published separately.
+        Implementations may store objects immutably and support supersession via Claim.supersedes.
+      requestBody:
+        required: true
+        content:
+          application/esg-ld+json:
+            schema:
+              $ref: "#/components/schemas/Claim"
+      responses:
+        "201":
+          description: Claim accepted
+          content:
+            application/esg-ld+json:
+              schema:
+                $ref: "#/components/schemas/ClaimReceipt"
+        "400":
+          description: Invalid Claim
+    get:
+      summary: Query Claims
+      parameters:
+        - in: query
+          name: org
+          schema: { type: string }
+          description: Organization identifier (e.g., lei:..., did:...)
+        - in: query
+          name: topic
+          schema: { type: string }
+          description: Topic string (e.g., E.S1.GHG.Scope1)
+        - in: query
+          name: period_start
+          schema: { type: string, format: date }
+        - in: query
+          name: period_end
+          schema: { type: string, format: date }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - in: query
+          name: cursor
+          schema: { type: string }
+      responses:
+        "200":
+          description: Claim results
+          content:
+            application/esg-ld+json:
+              schema:
+                $ref: "#/components/schemas/ClaimQueryResponse"
+
+  /claims/{id}:
+    get:
+      summary: Get Claim by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Claim
+          content:
+            application/esg-ld+json:
+              schema:
+                $ref: "#/components/schemas/Claim"
+        "404":
+          description: Not found
+
+  /evidence:
+    post:
+      summary: Publish Evidence
+      requestBody:
+        required: true
+        content:
+          application/esg-ld+json:
+            schema:
+              $ref: "#/components/schemas/Evidence"
+      responses:
+        "201":
+          description: Evidence accepted
+          content:
+            application/esg-ld+json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          description: Invalid Evidence
+
+  /evidence/{id}:
+    get:
+      summary: Get Evidence by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Evidence
+          content:
+            application/esg-ld+json:
+              schema:
+                $ref: "#/components/schemas/Evidence"
+        "404":
+          description: Not found
+
+  /provenance:
+    post:
+      summary: Publish Provenance
+      requestBody:
+        required: true
+        content:
+          application/esg-ld+json:
+            schema:
+              $ref: "#/components/schemas/Provenance"
+      responses:
+        "201":
+          description: Provenance accepted
+          content:
+            application/esg-ld+json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "400":
+          description: Invalid Provenance
+
+  /provenance/{id}:
+    get:
+      summary: Get Provenance by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Provenance
+          content:
+            application/esg-ld+json:
+              schema:
+                $ref: "#/components/schemas/Provenance"
+        "404":
+          description: Not found
+
+components:
+  schemas:
+    Claim:
+      type: object
+      required:
+        - type
+        - id
+        - org
+        - period
+        - topic
+        - value
+        - unit
+        - method
+        - provenance
+        - issued_at
+      properties:
+        type: { type: string, enum: ["Claim"] }
+        id: { type: string }
+        org: { type: string }
+        period:
+          type: object
+          required: [start, end]
+          properties:
+            start: { type: string, format: date }
+            end: { type: string, format: date }
+        topic: { type: string }
+        value: { oneOf: [{ type: number }, { type: integer }, { type: string }, { type: boolean }] }
+        unit: { type: string }
+        method: { type: string }
+        evidence:
+          type: array
+          items: { type: string }
+        provenance: { type: string }
+        quality:
+          type: object
+          properties:
+            confidence: { type: number, minimum: 0, maximum: 1 }
+            uncertainty: { type: number, minimum: 0, maximum: 1 }
+        boundary:
+          type: object
+          additionalProperties: true
+        issued_at: { type: string, format: date-time }
+        supersedes: { type: string }
+        signature: { type: string }
+
+    Evidence:
+      type: object
+      required: [type, id, items]
+      properties:
+        type: { type: string, enum: ["Evidence"] }
+        id: { type: string }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [uri, hash]
+            properties:
+              uri: { type: string }
+              hash: { type: string, description: "sha256:<hex>" }
+              mime: { type: string }
+              description: { type: string }
+        lineage:
+          type: array
+          items: { type: string }
+
+    Provenance:
+      type: object
+      required: [type, id, asserted_by, asserted_at, assurance_level]
+      properties:
+        type: { type: string, enum: ["Provenance"] }
+        id: { type: string }
+        asserted_by:
+          type: object
+          required: [role, id]
+          properties:
+            role: { type: string }
+            id: { type: string }
+        asserted_at: { type: string, format: date-time }
+        reviewed_by:
+          type: array
+          items:
+            type: object
+            required: [role, org]
+            properties:
+              role: { type: string }
+              org: { type: string }
+        controls:
+          type: array
+          items: { type: string }
+        assurance_level:
+          type: string
+          enum: [none, internal, limited, reasonable]
+
+    Receipt:
+      type: object
+      required: [id, stored_at]
+      properties:
+        id: { type: string, description: "Stored object ID" }
+        stored_at: { type: string, format: date-time }
+        digest:
+          type: string
+          description: "Optional server-side digest of stored object"
+
+    ClaimReceipt:
+      allOf:
+        - $ref: "#/components/schemas/Receipt"
+        - type: object
+          properties:
+            supersedes:
+              type: string
+              description: "If this claim supersedes another claim ID"
+
+    ClaimQueryResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Claim"
+        next_cursor:
+          type: string
+          description: "Pagination cursor (implementation-specific)"

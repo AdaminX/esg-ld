@@ -1,0 +1,23 @@
+{
+    "type": "Claim",
+    "id": "urn:esgld:claim:exampleco:2024:E.S1.GHG.Scope1",
+    "org": "lei:5493001KJTIIGC8Y1R12",
+    "period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+    },
+    "topic": "E.S1.GHG.Scope1",
+    "value": 8421,
+    "unit": "tCO2e",
+    "method": "urn:esgld:method:ghgprotocol:2023:v1",
+    "evidence": [
+        "urn:esgld:evidence:exampleco:energy:2024"
+    ],
+    "provenance": "urn:esgld:prov:exampleco:2024",
+    "quality": {
+        "confidence": 0.72,
+        "uncertainty": 0.18
+    },
+    "issued_at": "2025-01-15T10:12:00Z",
+    "signature": "ed25519:BASE64_SIGNATURE_PLACEHOLDER"
+}

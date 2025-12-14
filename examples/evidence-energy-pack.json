@@ -1,0 +1,19 @@
+{
+    "type": "Evidence",
+    "id": "urn:esgld:evidence:exampleco:energy:2024",
+    "items": [
+        {
+            "uri": "s3://private-bucket/energy/invoices_2024_q4.pdf",
+            "hash": "sha256:9f2c4a1b6d7e8f00112233445566778899aabbccddeeff001122334455667788",
+            "mime": "application/pdf",
+            "description": "Electricity invoices Q4 2024 (private)"
+        },
+        {
+            "uri": "s3://private-bucket/energy/meter_readings_2024.csv",
+            "hash": "sha256:aa0bb1cc2dd3ee4ff5566778899aabbccddeeff00112233445566778899aabb",
+            "mime": "text/csv",
+            "description": "Meter readings 2024 (private)"
+        }
+    ],
+    "lineage": []
+}

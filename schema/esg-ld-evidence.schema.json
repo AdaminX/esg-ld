@@ -1,0 +1,55 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://esg-ld.org/schema/esg-ld-evidence.schema.json",
+    "title": "ESG-LD Evidence",
+    "type": "object",
+    "required": [
+        "type",
+        "id",
+        "items"
+    ],
+    "properties": {
+        "type": {
+            "const": "Evidence"
+        },
+        "id": {
+            "type": "string",
+            "minLength": 1
+        },
+        "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": [
+                    "uri",
+                    "hash"
+                ],
+                "properties": {
+                    "uri": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "hash": {
+                        "type": "string",
+                        "pattern": "^sha256:[0-9a-fA-F]{16,}$"
+                    },
+                    "mime": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            }
+        },
+        "lineage": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "additionalProperties": false
+}

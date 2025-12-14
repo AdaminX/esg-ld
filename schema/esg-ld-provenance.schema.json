@@ -1,0 +1,77 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://esg-ld.org/schema/esg-ld-provenance.schema.json",
+    "title": "ESG-LD Provenance",
+    "type": "object",
+    "required": [
+        "type",
+        "id",
+        "asserted_by",
+        "asserted_at",
+        "assurance_level"
+    ],
+    "properties": {
+        "type": {
+            "const": "Provenance"
+        },
+        "id": {
+            "type": "string",
+            "minLength": 1
+        },
+        "asserted_by": {
+            "type": "object",
+            "required": [
+                "role",
+                "id"
+            ],
+            "properties": {
+                "role": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false
+        },
+        "asserted_at": {
+            "type": "string",
+            "format": "date-time"
+        },
+        "reviewed_by": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "role",
+                    "org"
+                ],
+                "properties": {
+                    "role": {
+                        "type": "string"
+                    },
+                    "org": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            }
+        },
+        "controls": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "assurance_level": {
+            "type": "string",
+            "enum": [
+                "none",
+                "internal",
+                "limited",
+                "reasonable"
+            ]
+        }
+    },
+    "additionalProperties": false
+}

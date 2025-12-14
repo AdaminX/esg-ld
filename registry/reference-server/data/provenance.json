@@ -1,0 +1,22 @@
+[
+    {
+        "type": "Provenance",
+        "id": "urn:esgld:prov:exampleco:2024",
+        "asserted_by": {
+            "role": "Director",
+            "id": "did:org:exampleco#director"
+        },
+        "asserted_at": "2025-01-15T09:55:00Z",
+        "reviewed_by": [
+            {
+                "role": "External Auditor",
+                "org": "lei:1234567890"
+            }
+        ],
+        "controls": [
+            "invoice-reconciliation",
+            "change-approval"
+        ],
+        "assurance_level": "limited"
+    }
+]
